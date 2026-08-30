@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Report #{{ report.id }} — AI Career Copilot{% endblock %}
+
+{% block content %}
+<div class="container page-content report-detail">
+
+    <!-- Overall Score Card -->
+    <div class="glass-card overall-score-card animate-in">
+        <div class="score-circle">
+            <div class="inner">{{ result.overall_score | default(0) }}</div>
+        </div>
+        <h1 class="report-title">Resume Analysis Complete</h1>
+        <p class="summary-text">{{ result.summary | default('No summary available.') }}</p>
+        <p class="report-meta">
+            Analyzed on {{ report.created_at.strftime('%B %d, %Y at %I:%M %p') if report.created_at else 'recently' }}
+        </p>
+    </div>
+
+    <!-- Skills Section -->
+    {% if result.skills %}
+    <div class="detail-section animate-in stagger-1">
+        <h2><span class="section-icon">💡</span> Skills Detected</h2>
+        <div class="skills-grid">
+            {% for skill in result.skills %}
+                <div class="glass-card skill-item">
+                    <div class="skill-info">
+                        <div class="skill-name">{{ skill.name }}</div>
+                        <div class="skill-level">{{ skill.level | default('—') }}</div>
+                        <div class="skill-bar">
+                            <div class="fill" data-width="{{ skill.score | default(0) }}"></div>
+                        </div>
+                    </div>
+                    <div class="skill-score">{{ skill.score | default(0) }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Strengths -->
+    {% if result.strengths %}
+    <div class="detail-section animate-in stagger-2">
+        <h2><span class="section-icon">💪</span> Strengths</h2>
+        <ul class="detail-list">
+            {% for item in result.strengths %}
+                <li><span class="bullet bullet-success">✦</span> {{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Weaknesses -->
+    {% if result.weaknesses %}
+    <div class="detail-section animate-in stagger-3">
+        <h2><span class="section-icon">🔍</span> Areas for Improvement</h2>
+        <ul class="detail-list">
+            {% for item in result.weaknesses %}
+                <li><span class="bullet bullet-warning">▸</span> {{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Suggestions -->
+    {% if result.suggestions %}
+    <div class="detail-section animate-in stagger-4">
+        <h2><span class="section-icon">🎯</span> Actionable Suggestions</h2>
+        <ul class="detail-list">
+            {% for item in result.suggestions %}
+                <li><span class="bullet bullet-info">→</span> {{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Career Paths -->
+    {% if result.career_paths %}
+    <div class="detail-section animate-in stagger-4">
+        <h2><span class="section-icon">🛤️</span> Recommended Career Paths</h2>
+        <div class="career-paths-grid">
+            {% for path in result.career_paths %}
+                <div class="glass-card career-card">
+                    <div class="match-badge">{{ path.match | default(0) }}% match</div>
+                    <h3>{{ path.title }}</h3>
+                    <p>{{ path.description }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    <div class="report-actions animate-in stagger-4">
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+        <form method="POST" action="{{ url_for('main.delete_report', report_id=report.id) }}" onsubmit="return confirm('Delete this report?');">
+            <button type="submit" class="btn btn-danger">🗑️ Delete Report</button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
